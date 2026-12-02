@@ -1,0 +1,41 @@
+function vernier_python(moduleDir, python)
+%VERNIER_PYTHON Makes the pyvernier module importable from Matlab.
+%
+%   vernier_python(moduleDir) adds the directory holding the pyvernier module
+%   (build/python after a CMake build) to the Python path of the session.
+%
+%   vernier_python(moduleDir, python) first selects the Python interpreter,
+%   which must be the one the module was built for. Matlab only accepts this
+%   before the first use of Python in the session.
+%
+%   Everything else is plain Python from Matlab: py.pyvernier.<class>(...).
+
+% This file is part of the VERNIER Library.
+%
+% Copyright (c) 2018-2026 CNRS, ENSMM, UMLP.
+
+if nargin >= 2 && ~isempty(python)
+    environment = pyenv;
+    if environment.Status == "Loaded"
+        if ~strcmp(environment.Executable, python)
+            error('vernier:python', ['Python is already loaded from %s. Select the ' ...
+                'interpreter before the first use of Python.'], environment.Executable);
+        end
+    else
+        pyenv('Version', python);
+    end
+end
+
+moduleDir = char(moduleDir);
+if exist(moduleDir, 'dir') ~= 7
+    error('vernier:python', 'The module directory %s does not exist.', moduleDir);
+end
+if isempty(dir(fullfile(moduleDir, 'pyvernier*')))
+    error('vernier:python', 'No pyvernier module in %s. Build the pyvernier target first.', moduleDir);
+end
+
+path = cellfun(@char, cell(py.sys.path), 'UniformOutput', false);
+if ~any(strcmp(path, moduleDir))
+    insert(py.sys.path, int32(0), moduleDir);
+end
+end
