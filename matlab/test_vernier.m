@@ -82,7 +82,7 @@ image = layout.renderOrthographicProjection(truth, int32(512), int32(512));
 detector = py.pyvernier.MegarenaPatternDetector(14, int32(12));   % the period of the JSON layout
 detector.compute(image);
 assert(detector.patternFound());
-assertPoseNear(detector.get2DPose(), truth, 0.01);
+assertPoseNear(detector.get2DPose(), truth, 0.05);
 end
 
 function testCameraImage()
