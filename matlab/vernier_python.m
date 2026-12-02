@@ -30,12 +30,22 @@ moduleDir = char(moduleDir);
 if exist(moduleDir, 'dir') ~= 7
     error('vernier:python', 'The module directory %s does not exist.', moduleDir);
 end
-if isempty(dir(fullfile(moduleDir, 'pyvernier*')))
+% multi-configuration generators (Visual Studio) put the module in a
+% subdirectory named after the configuration
+folders = {moduleDir, fullfile(moduleDir, 'Release'), fullfile(moduleDir, 'Debug')};
+found = '';
+for k = 1:numel(folders)
+    if ~isempty(dir(fullfile(folders{k}, 'pyvernier*.so'))) || ~isempty(dir(fullfile(folders{k}, 'pyvernier*.pyd')))
+        found = folders{k};
+        break;
+    end
+end
+if isempty(found)
     error('vernier:python', 'No pyvernier module in %s. Build the pyvernier target first.', moduleDir);
 end
 
 path = cellfun(@char, cell(py.sys.path), 'UniformOutput', false);
-if ~any(strcmp(path, moduleDir))
-    insert(py.sys.path, int32(0), moduleDir);
+if ~any(strcmp(path, found))
+    insert(py.sys.path, int32(0), found);
 end
 end
