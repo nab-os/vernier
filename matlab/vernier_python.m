@@ -48,4 +48,14 @@ path = cellfun(@char, cell(py.sys.path), 'UniformOutput', false);
 if ~any(strcmp(path, found))
     insert(py.sys.path, int32(0), found);
 end
+
+% on Windows, Python does not look for the DLLs a module needs on the PATH:
+% the directories holding OpenCV are registered with it
+if ispc
+    for folder = strsplit(getenv('PATH'), pathsep)
+        if ~isempty(folder{1}) && ~isempty(dir(fullfile(folder{1}, 'opencv_*.dll')))
+            py.os.add_dll_directory(folder{1});
+        end
+    end
+end
 end

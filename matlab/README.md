@@ -123,5 +123,7 @@ workflow runs them with Matlab and the system Python on Linux, Windows and macOS
   OpenCV behind it brings a second OpenMP runtime. Start Matlab with
   `KMP_DUPLICATE_LIB_OK=TRUE` in its environment, as the workflow does, or run
   Python out of process.
-- On Windows, the OpenCV DLLs must be on the `PATH` seen by Matlab for the
-  module to import.
+- On Windows, Python does not look for the DLLs a module needs on the `PATH`
+  (`ImportError: DLL load failed while importing pyvernier`). `vernier_python`
+  registers every directory of the `PATH` holding OpenCV DLLs with
+  `py.os.add_dll_directory`; do the same for an OpenCV installed elsewhere.
