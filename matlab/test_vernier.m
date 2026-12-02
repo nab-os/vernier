@@ -75,7 +75,9 @@ end
 
 function testMegarenaPattern()
 truth = py.pyvernier.Pose(-15 * 400, -15 * 200, 0.2, 1);
-layout = py.pyvernier.Layout.loadFromJSON(fullfile(images, 'megarenaPattern.json'));
+% a static method is not reachable through the py. syntax: pyrun does it
+layout = pyrun(["import pyvernier", "layout = pyvernier.Layout.loadFromJSON(filename)"], ...
+    "layout", filename=fullfile(images, 'megarenaPattern.json'));
 image = layout.renderOrthographicProjection(truth, int32(512), int32(512));
 detector = py.pyvernier.MegarenaPatternDetector(10, int32(12));
 detector.compute(image);

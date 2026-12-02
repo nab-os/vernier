@@ -57,6 +57,12 @@ end
 - **Layouts.** Rendering and exporting patterns work the same way, e.g.
   `py.pyvernier.PeriodicPatternLayout(15, int32(31), int32(31))`, which is how
   the tests make their images.
+- **Static methods.** The `py.` syntax does not reach them. Run the Python
+  statement instead:
+
+  ```matlab
+  layout = pyrun(["import pyvernier", "layout = pyvernier.Layout.loadFromJSON(f)"], "layout", f='megarenaPattern.json');
+  ```
 
 [vernier_example.m](vernier_example.m) walks through a camera image, an image
 read by `imread`, HP code markers and a rendered pattern.
