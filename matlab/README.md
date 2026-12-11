@@ -86,12 +86,22 @@ are rare.
 
 ## Performance
 
-In-process, a call costs tens of microseconds and `py.numpy.array` copies the
-image once, a few milliseconds for a 512 by 512 image, which is small against
-the 25 ms of a CPU detection of that size. Reading the images with
-`py.pyvernier.readImage` avoids the copy altogether. Live loops at camera rates
-are fine in-process; with the CUDA backend the Matlab side becomes the limit,
-as with any binding.
+The same periodic pattern detection timed from C++, from Python and from Matlab
+through Python on one machine (a GitHub runner, CPU backend, best of 20), in
+milliseconds:
+
+| Image | C++ | Python | Matlab, image already in Python | Matlab matrix to numpy | Matlab, matrix in, pose out |
+| --- | --- | --- | --- | --- | --- |
+| 512² | 17.0 | 18.1 | 18.0 | 0.2 | 20.6 |
+| 1024² | 65.1 | 68.9 | 65.9 | 0.6 | 66.6 |
+| 2048² | 268.2 | 279.3 | 284.8 | 6.5 | 290.6 |
+
+The Python layer costs about a millisecond, Matlab adds nothing measurable on
+top of it, and the copy of a Matlab matrix into numpy stays below a few percent
+of the detection. Live loops at camera rates are fine in-process. With the CUDA
+backend, where a 512² detection takes about a millisecond on a recent GPU, the
+fixed costs of the Matlab side become the limit, as with any Matlab binding.
+`bench_vernier.m` reproduces the Matlab columns.
 
 ## Tests
 
