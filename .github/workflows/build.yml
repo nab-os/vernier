@@ -330,7 +330,7 @@ jobs:
       - name: Test
         uses: matlab-actions/run-command@v3
         with:
-          command: cd('matlab'); test_vernier; vernier_example
+          command: cd('matlab'); test_vernier; vernier_example; detectingMegarenaPattern
 
       # The same detection timed from C++, from Python and from Matlab through
       # Python, on the same runner, to see what each layer costs.

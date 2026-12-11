@@ -65,7 +65,9 @@ end
   ```
 
 [vernier_example.m](vernier_example.m) walks through a camera image, an image
-read by `imread`, HP code markers and a rendered pattern.
+read by `imread`, HP code markers and a rendered pattern, and
+[detectingMegarenaPattern.m](detectingMegarenaPattern.m) is the port of the
+C++ example of the same name, annotated image included.
 
 ## In-process or out-of-process
 
