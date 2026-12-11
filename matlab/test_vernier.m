@@ -106,23 +106,24 @@ end
 
 function testMarkers()
 % two HP codes in a real image, keyed by their ids. The OpenCV of each platform
-% decodes the image a little differently, which moves the poses by a fraction
-% of a micrometre (the periods are 20 um).
+% decodes the image a little differently, which changes the estimated pixel
+% size by a fraction of a percent and moves the codes far from the image
+% centre by a few micrometres (the periods are 20 um).
 image = py.pyvernier.readImage(fullfile(images, 'HPCodeImage_20um.png'));
 detector = py.pyvernier.HPCodePatternDetector(20, int32(33), int32(256));
 detector.compute(image);
 assert(detector.patternCount() == 2);
 ids = sort(cellfun(@double, cell(py.list(detector.markers.keys()))));
 assert(isequal(ids, [0 1]));
-assertPoseNear(detector.get2DPose(int32(0)), py.pyvernier.Pose(325.407, 131.286, 0.0109354, 2.40894), 1);
-assertPoseNear(detector.markers.get(int32(1)), py.pyvernier.Pose(107.308, 327.016, 1.58144, 2.40657), 1);
+assertPoseNear(detector.get2DPose(int32(0)), py.pyvernier.Pose(325.407, 131.286, 0.0109354, 2.40894), 5);
+assertPoseNear(detector.markers.get(int32(1)), py.pyvernier.Pose(107.308, 327.016, 1.58144, 2.40657), 5);
 
 % a stamp in a real image
 image = py.pyvernier.readImage(fullfile(images, 'stampPatternImage_15um.jpg'));
 detector = py.pyvernier.StampPatternDetector(15, fullfile(images, 'stampPattern.png'), int32(820));
 detector.compute(image);
 assert(detector.patternFound() && detector.patternCount() == 1);
-assertPoseNear(detector.get2DPose(int32(0)), py.pyvernier.Pose(392.09, 11.1902, 0.000135, 0.937845), 1);
+assertPoseNear(detector.get2DPose(int32(0)), py.pyvernier.Pose(392.09, 11.1902, 0.000135, 0.937845), 5);
 end
 
 function testErrors()
